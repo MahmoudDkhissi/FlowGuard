@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        Le pom parent hérite de Spring Boot.
+        Ça nous donne toutes les versions gérées automatiquement :
+        Spring, Kafka, Jackson, Testcontainers, etc.
+        Tu n'auras jamais à chercher "quelle version de Jackson
+        est compatible avec Spring Boot 3.2" — c'est géré ici.
+    -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.2.3</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.flowguard</groupId>
+    <artifactId>flowguard</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+
+    <!--
+        packaging pom = ce module ne produit pas de JAR lui-même.
+        Il sert uniquement à déclarer les sous-modules et les dépendances.
+    -->
+    <packaging>pom</packaging>
+    <name>FlowGuard - Parent</name>
+
+    <!-- Déclaration de tous les modules -->
+    <modules>
+        <module>common</module>
+<!--        <module>transaction-service</module>-->
+    </modules>
+
+    <properties>
+        <java.version>17</java.version>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <!--
+        dependencyManagement ≠ dependencies.
+        dependencyManagement : déclare les versions disponibles.
+        dependencies : ce qui est réellement ajouté au classpath.
+        Les modules enfants utilisent les dépendances SANS préciser
+        la version — elle est héritée d'ici.
+    -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.flowguard</groupId>
+                <artifactId>common</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+</project>

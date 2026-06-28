@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Hérite du parent -->
+    <parent>
+        <groupId>com.flowguard</groupId>
+        <artifactId>flowguard</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>common</artifactId>
+    <packaging>jar</packaging>
+    <name>FlowGuard - Common</name>
+
+    <dependencies>
+        <!--
+            Jackson : sérialisation Java ↔ JSON.
+            Quand Kafka envoie un message, il l'envoie en JSON.
+            Jackson convertit ton objet Java en JSON (publish)
+            et le JSON en objet Java (consume).
+        -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+
+        <!--
+            Jackson supporte les types Java 8+ (LocalDateTime, etc.)
+            Sans ce module, la sérialisation des dates plante.
+        -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+        </dependency>
+
+        <!--
+            Lombok : élimine le boilerplate Java.
+            @Data génère getters/setters/equals/hashCode/toString.
+            @Builder génère le pattern Builder.
+            @NoArgsConstructor / @AllArgsConstructor génèrent les constructeurs.
+            Sans Lombok, chaque classe event ferait 3x plus de lignes.
+        -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+</project>
