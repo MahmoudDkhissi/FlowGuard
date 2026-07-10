@@ -1,0 +1,46 @@
+# ════════════════════════════════════════
+# Maven — dossiers de build générés
+# ════════════════════════════════════════
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# ════════════════════════════════════════
+# IntelliJ IDEA
+# ════════════════════════════════════════
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+.idea/modules.xml
+.idea/compiler.xml
+.idea/workspace.xml
+
+# ════════════════════════════════════════
+# Fichiers compilés Java
+# ════════════════════════════════════════
+*.class
+*.jar
+*.war
+*.ear
+*.snap
+
+# ════════════════════════════════════════
+# Variables d'environnement — NE JAMAIS committer
+# ════════════════════════════════════════
+.env
+!.env.example
+
+# ════════════════════════════════════════
+# Logs
+# ════════════════════════════════════════
+*.log
+logs/
+
+# ════════════════════════════════════════
+# OS
+# ════════════════════════════════════════
+.DS_Store
+Thumbs.db
