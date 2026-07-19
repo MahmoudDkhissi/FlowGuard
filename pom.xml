@@ -36,6 +36,7 @@
         <module>transaction-service</module>
         <module>fraud-engine</module>
         <module>saga-orchestrator</module>
+        <module>routing-service</module>
     </modules>
 
     <properties>
