@@ -1,0 +1,81 @@
+spring:
+  application:
+    name: routing-service
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
+    consumer:
+      group-id: routing-service-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.flowguard.common.*"
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+
+server:
+  port: 8084
+
+# Configuration des PSPs disponibles
+routing:
+  psps:
+    - name: STRIPE
+      priority: 1          # priorité la plus haute = essayé en premier
+      successRate: 0.95    # 95% de succès simulé
+    - name: ADYEN
+      priority: 2
+      successRate: 0.90
+    - name: PAYPAL
+      priority: 3
+      successRate: 0.85
+
+kafka:
+  topics:
+    routing-requested: tx.routing-requested
+    routing-result: tx.routing-result
+
+# Configuration Resilience4j
+resilience4j:
+  circuitbreaker:
+    instances:
+      # Un circuit breaker par PSP
+      STRIPE:
+        # Nombre minimum d'appels avant que le CB commence à calculer
+        minimum-number-of-calls: 5
+        # Pourcentage d'échecs pour ouvrir le circuit
+        failure-rate-threshold: 50
+        # Temps d'attente en état OUVERT avant de tester (en ms)
+        wait-duration-in-open-state: 30s
+        # Nombre d'appels en état SEMI-OUVERT pour décider
+        permitted-number-of-calls-in-half-open-state: 3
+        # Fenêtre glissante : les 10 derniers appels
+        sliding-window-size: 10
+        sliding-window-type: COUNT_BASED
+      ADYEN:
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+        sliding-window-size: 10
+        sliding-window-type: COUNT_BASED
+      PAYPAL:
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+        sliding-window-size: 10
+        sliding-window-type: COUNT_BASED
+
+# Expose l'état des circuit breakers via actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,circuitbreakers
+  health:
+    circuitbreakers:
+      enabled: true

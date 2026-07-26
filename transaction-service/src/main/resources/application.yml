@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: transaction-service
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:transaction_db}
+    username: ${DB_USER:flowguard}
+    password: ${DB_PASSWORD:flowguard123}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    # validate : Hibernate vérifie que les entités correspondent
+    # au schéma DB mais ne le modifie JAMAIS — Flyway s'en charge
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
+    producer:
+      # StringSerializer pour la clé (transactionId en String)
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      # JsonSerializer : convertit ton objet Java en JSON automatiquement
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        # Inclut le type Java dans le header Kafka
+        # Le consumer sait ainsi en quelle classe désérialiser
+        spring.json.add.type.headers: true
+      # acks=all : Kafka confirme l'écriture sur TOUS les brokers
+      # avant de répondre au producer → zéro perte de message
+      acks: all
+      # 3 retries si Kafka est temporairement indisponible
+      retries: 3
+
+server:
+  port: 8081
+
+# Nos topics Kafka — centralisés ici, pas de magic strings dans le code
+kafka:
+  topics:
+    transaction-submitted: tx.submitted

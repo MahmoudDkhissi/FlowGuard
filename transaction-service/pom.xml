@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.flowguard</groupId>
+        <artifactId>flowguard</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>transaction-service</artifactId>
+    <packaging>jar</packaging>
+    <name>FlowGuard - Transaction Service</name>
+
+    <dependencies>
+
+        <!-- Notre module commun — les events Kafka partagés -->
+        <dependency>
+            <groupId>com.flowguard</groupId>
+            <artifactId>common</artifactId>
+        </dependency>
+
+        <!--
+            Spring Web : pour exposer les endpoints REST.
+            Inclut Tomcat embarqué — pas besoin de serveur externe.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!--
+            Spring Data JPA : abstraction de la persistance.
+            Tu écris des interfaces, Spring génère le SQL.
+            Pourquoi JPA et pas JDBC direct ?
+            JPA pour les entités simples (CRUD standard).
+            JDBC direct quand tu as besoin de SQL complexe ou de perf.
+            Dans ce service, JPA suffit largement.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!--
+            Spring Kafka : intégration Kafka dans Spring Boot.
+            Fournit KafkaTemplate (producer) et @KafkaListener (consumer).
+            Gère automatiquement la sérialisation, les retries,
+            la configuration du producer.
+        -->
+        <dependency>
+            <groupId>org.springframework.kafka</groupId>
+            <artifactId>spring-kafka</artifactId>
+        </dependency>
+
+        <!--
+            Validation : @NotNull, @NotBlank, @DecimalMin sur les DTOs.
+            Sans ça, n'importe qui peut envoyer amount: -999 ou null.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!--
+            Driver PostgreSQL : permet à JPA de parler à PostgreSQL.
+            Sans ça, Spring ne sait pas comment se connecter à ta DB.
+        -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!--
+            Flyway : versionning du schéma SQL.
+            Pourquoi Flyway et pas Hibernate auto-ddl ?
+            Hibernate auto-ddl (create-drop) est dangereux en prod :
+            il peut supprimer tes tables. Flyway applique des migrations
+            SQL versionnées et tracées — tu sais exactement quel script
+            a été appliqué et quand. C'est le standard en entreprise.
+        -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+        </dependency>
+
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!--
+            Testcontainers : lance de vrais containers Docker pendant les tests.
+            Pourquoi pas une H2 in-memory ?
+            H2 n'est pas PostgreSQL — le SQL n'est pas identique.
+            Tu peux avoir un test qui passe en H2 et qui plante en prod
+            à cause d'une syntaxe PostgreSQL spécifique.
+            Testcontainers lance un vrai PostgreSQL et un vrai Kafka
+            pendant les tests → zéro surprise en prod.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.kafka</groupId>
+            <artifactId>spring-kafka-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>kafka</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!--
+                Plugin Spring Boot : permet de créer un JAR exécutable
+                avec toutes les dépendances incluses (fat JAR).
+                C'est ce JAR que Docker va lancer.
+            -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

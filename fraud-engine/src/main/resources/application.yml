@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: fraud-engine
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
+
+    consumer:
+      group-id: fraud-engine-group
+      # earliest : si ce service démarre pour la première fois,
+      # lit depuis le début du topic — ne rate aucun message
+      # latest : lit seulement les nouveaux messages
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        # Dit à JsonDeserializer quels packages sont autorisés
+        # Sécurité : évite la désérialisation de classes inconnues
+        spring.json.trusted.packages: "com.flowguard.common.*"
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:redis123}
+
+server:
+  port: 8082
+
+# Seuil de risque configurable sans recompiler
+fraud:
+  risk-threshold: 0.7      # score > 0.7 = transaction rejetée
+  velocity:
+    max-transactions: 5    # max 5 transactions par carte par minute
+    window-seconds: 60     # fenêtre de temps en secondes
+
+kafka:
+  topics:
+    transaction-submitted: tx.submitted
+    fraud-checked: tx.fraud-checked
